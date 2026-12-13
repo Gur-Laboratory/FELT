@@ -11,21 +11,17 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s tests -p test_felt.py -k pr65 -v
 ```
 
-## Data availability
+## Reproduce the PR65 analysis
 
-The GitHub release omits `LeuT.dcd` and `SARS.dcd` because of their size. You can browse the saved figures, frame assignments, representative structures and crossing summaries for all three systems without downloading those trajectories. Each system folder includes a PSF topology and a `segments.csv` index of the original frame ranges.
-
-| Example | Frames | Atoms per frame | Basins | Sampled crossings | Saved results |
-| --- | ---: | ---: | ---: | ---: | --- |
-| [PR65 ligand](tests/PR65/README.md) | 21,123 | 37 | 3 | 1 | [Landscape](tests/PR65/results/felt_fig9.png) · [All files](tests/PR65/results/) |
-| [LeuT](tests/LeuT/README.md) | 15,422 | 497 | 7 | 3 | [Landscape](tests/LeuT/results/felt_fig9.png) · [All files](tests/LeuT/results/) |
-| [Spike](tests/SARS/README.md) | 101,943 | 466 | 5 | 3 | [Figure 3a](tests/SARS/results/figure3a.png) · [Landscape](tests/SARS/results/felt_fig9.png) · [All files](tests/SARS/results/) |
-
-To run the full test suite, first supply both concatenated trajectories at `tests/LeuT/LeuT.dcd` and `tests/SARS/SARS.dcd`. The [LeuT](tests/LeuT/segments.csv) and [spike](tests/SARS/segments.csv) indexes specify the required order and frame ranges.
+The [PR65 example](tests/PR65/README.md) combines three trajectories of the 37-atom ligand ATUX-8385 bound to PR65. The combined file contains 21,123 frames in H1, H2 and H3 order. Run the following command to regenerate the figures, tables and representative structures.
 
 ```bash
-python -m unittest discover -s tests -p test_felt.py -v
+python manuscript_runs/run_pr65.py --data-dir tests/PR65
 ```
+
+The manuscript grid has 30 × 30 bins with two padding bins on each side. FELT identifies three basins and one sampled crossing. Compare the output in `felt_outputs/PR65_fixed/` with the [saved landscape](tests/PR65/results/felt_fig9.png) and [reference results](tests/PR65/results/).
+
+Add `--grid auto` to use the automatic 32 × 29 grid or `--out-dir PATH` to choose a different output directory. The [segment index](tests/PR65/segments.csv) maps combined frames to their original trajectories using zero-based, inclusive frame ranges.
 
 ## Analyze your own trajectories
 
@@ -49,35 +45,6 @@ From Python, use `run_dcd` for DCDs, `run_frames` for projected coordinates, or 
 A crossing requires two occupied neighboring cells in different basins within the same transition region. FELT chooses the pair with the lowest maximum free energy and measures each barrier from the corresponding basin minimum. If a region has no sampled crossing, FELT warns, retains the region in the grid and frame labels, and omits its saddle marker, summary row and representative. The other regions keep their original IDs.
 
 Use a separate output directory for each analysis you want to keep. On a DCD rerun, FELT replaces the previous results and removes generated frame lists and structures from obsolete numbered basin and transition-state folders.
-
-## Reproduce the manuscript analyses
-
-Run the PR65 analysis with the included files.
-
-```bash
-python manuscript_runs/run_pr65.py --data-dir tests/PR65
-```
-
-For LeuT and spike, run the corresponding command after placing the combined DCD in its test folder. Alternatively, set `--data-dir` to a directory containing the matching PSF and the original trajectories listed in the [LeuT runner](manuscript_runs/run_leut.py) or [spike runner](manuscript_runs/run_sars_direct.py).
-
-```bash
-python manuscript_runs/run_leut.py --data-dir tests/LeuT
-python manuscript_runs/run_sars_direct.py --data-dir tests/SARS
-```
-
-The runners use the manuscript grids by default and write to separate directories under `felt_outputs/`. Add `--grid auto` to use the automatic grid or `--out-dir PATH` to change the output location.
-
-Each row of `segments.csv` describes a separate source segment with zero-based, inclusive endpoints. For combined VMD frame `i`, the original frame is `source_first + i - combined_first`. Segment boundaries separate independent inputs. Use the segment index when interpreting frame order or time.
-
-| System | Manuscript grid (PC1 × PC2) | Basins | Automatic grid (PC1 × PC2) | Basins |
-| --- | --- | ---: | --- | ---: |
-| Spike, direct PCA | 40 × 27, fixed edges | 5 | 39 × 28 | 9 |
-| LeuT | 30 × 30 | 7 | 30 × 30 | 7 |
-| ATUX-8385 bound to PR65 | 30 × 30 | 3 | 32 × 29 | 3 |
-
-The grid dimensions exclude padding. LeuT and PR65 add two empty bins on each side. The spike analysis uses zero padding. It fits PCA to 101,941 MD frames, then projects the open and closed crystal references and includes both in the 101,943 records used for the histogram and clustering.
-
-The spike runner displays PC1 and −PC2 to match Figure 3a. The CSV files and `pca_fit.npz` retain the fitted coordinates. To place a CSV point on a spike plot, negate its PC2 value. The fixed-grid run also writes `figure3a.png` with the basin minima, reference structures and population percentages.
 
 ## Basin merging
 
