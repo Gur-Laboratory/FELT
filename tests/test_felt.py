@@ -1,4 +1,4 @@
-"""Synthetic checks and one concatenated DCD per manuscript system."""
+"""Synthetic checks, the PR65 example and optional trajectory tests."""
 import csv
 import tempfile
 import unittest
@@ -16,9 +16,7 @@ from FELT_py.pipeline import run_dcd, run_dcd_projected, run_frames, run_map
 from FELT_py.plots import find_saddles
 from FELT_py.reps import transition_state_reps, write_representatives, write_transition_states
 from FELT_py.topology import read_topology
-from manuscript_runs.run_leut import run_leut
 from manuscript_runs.run_pr65 import run_pr65
-from manuscript_runs.run_sars_direct import run_spike
 
 
 TESTS = Path(__file__).resolve().parent
@@ -84,14 +82,20 @@ class MethodTests(unittest.TestCase):
             rep_frames=[2936, 10754, 19268], crossings=[2745],
         )
 
+    @unittest.skipUnless((TESTS / "LeuT" / "LeuT.dcd").is_file(), "Optional LeuT example absent")
     def test_leut_trajectory(self):
+        from manuscript_runs.run_leut import run_leut
+
         self.check_trajectory(
             run_leut, TESTS / "LeuT", "3TT3.psf", atoms=497, segments=24,
             counts={0: 1489, 1: 537, 2: 2760, 3: 1983, 4: 7203, 5: 1348, 6: 23, 7: 79},
             rep_frames=[7616, 10779, 8575, 1486, 14387, 11720, 14797], crossings=[7478, 586, 2574],
         )
 
+    @unittest.skipUnless((TESTS / "SARS" / "SARS.dcd").is_file(), "Optional spike example absent")
     def test_spike_trajectory(self):
+        from manuscript_runs.run_sars_direct import run_spike
+
         self.check_trajectory(
             run_spike, TESTS / "SARS", "sars.psf", atoms=466, segments=13,
             counts={0: 2474, 1: 2808, 2: 31828, 3: 13385, 4: 42409, 5: 9039},
