@@ -4,16 +4,16 @@ FELT clusters molecular dynamics trajectories into conformational basins and ide
 
 ## Install and test
 
-Use Python 3.10 or newer. The LeuT and spike DCDs use [Git LFS](https://git-lfs.com/). After cloning the repository, run these commands from its root.
+Use Python 3.10 or newer. The GitHub release includes the [PR65 trajectory](tests/PR65/PR65.dcd) and [topology](tests/PR65/H3.psf). From the repository root, install the dependencies and run the two PR65 tests.
 
 ```bash
-git lfs install --local
-git lfs pull
 python -m pip install -r requirements.txt
-python -m unittest discover -s tests -p test_felt.py -v
+python -m unittest discover -s tests -p test_felt.py -k pr65 -v
 ```
 
-Each test folder contains one concatenated DCD, its PSF topology and a `segments.csv` index. The DCDs preserve the frame selections and order of the manuscript runs. Open an example for instructions or browse its saved results from the fixed manuscript grid.
+## Data availability
+
+The GitHub release omits `LeuT.dcd` and `SARS.dcd` because of their size. You can browse the saved figures, frame assignments, representative structures and crossing summaries for all three systems without downloading those trajectories. Each system folder includes a PSF topology and a `segments.csv` index of the original frame ranges.
 
 | Example | Frames | Atoms per frame | Basins | Sampled crossings | Saved results |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -21,7 +21,11 @@ Each test folder contains one concatenated DCD, its PSF topology and a `segments
 | [LeuT](tests/LeuT/README.md) | 15,422 | 497 | 7 | 3 | [Landscape](tests/LeuT/results/felt_fig9.png) · [All files](tests/LeuT/results/) |
 | [Spike](tests/SARS/README.md) | 101,943 | 466 | 5 | 3 | [Figure 3a](tests/SARS/results/figure3a.png) · [Landscape](tests/SARS/results/felt_fig9.png) · [All files](tests/SARS/results/) |
 
-The tests check frame counts by basin, representative frame numbers, atom names and crossing counts. Additional tests cover input selection, basin merging, crossing energies and output cleanup.
+To run the full test suite, first supply both concatenated trajectories at `tests/LeuT/LeuT.dcd` and `tests/SARS/SARS.dcd`. The [LeuT](tests/LeuT/segments.csv) and [spike](tests/SARS/segments.csv) indexes specify the required order and frame ranges.
+
+```bash
+python -m unittest discover -s tests -p test_felt.py -v
+```
 
 ## Analyze your own trajectories
 
@@ -48,11 +52,16 @@ Use a separate output directory for each analysis you want to keep. On a DCD rer
 
 ## Reproduce the manuscript analyses
 
-These commands run the manuscript analyses directly on the three bundled DCDs. Each runner uses the combined file when present. It also accepts a directory with the original separate inputs listed in the script.
+Run the PR65 analysis with the included files.
+
+```bash
+python manuscript_runs/run_pr65.py --data-dir tests/PR65
+```
+
+For LeuT and spike, run the corresponding command after placing the combined DCD in its test folder. Alternatively, set `--data-dir` to a directory containing the matching PSF and the original trajectories listed in the [LeuT runner](manuscript_runs/run_leut.py) or [spike runner](manuscript_runs/run_sars_direct.py).
 
 ```bash
 python manuscript_runs/run_leut.py --data-dir tests/LeuT
-python manuscript_runs/run_pr65.py --data-dir tests/PR65
 python manuscript_runs/run_sars_direct.py --data-dir tests/SARS
 ```
 
@@ -81,6 +90,10 @@ The code standardizes the two PCs across in-grid frames before accumulating mome
 ## Automatic grid
 
 For each PC, `q = sample SD / 95th percentile of |PC − median(PC)|`. For M finite projected frames, set `K = 65 log₂(M)`. The PC1 and PC2 bin counts are `√(K q₁/q₂)` and `√(K q₂/q₁)`, respectively, rounded half-up to at least one bin. Edges span the full data range. Explicit edges take precedence. The Python pipeline functions use 30 bins per axis by default. Pass `gs="auto"` to request the automatic rule.
+
+## Reference
+
+[FELT preprint on bioRxiv, version 1](https://www.biorxiv.org/content/10.64898/2026.11.25.769211v1) · DOI `10.64898/2026.11.25.769211`
 
 ## Terms of use
 
