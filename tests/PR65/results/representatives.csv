@@ -1,0 +1,4 @@
+basin,frames_in_basin,core_frames,rep_frame,source,frame_in_source_vmd,rmsd_to_average,mean_rmsd_in_basin
+1,2535,2475,2936,tests/PR65/PR65.dcd,2935,0.5750,0.7483
+2,12282,12152,10754,tests/PR65/PR65.dcd,10753,0.5788,0.9425
+3,4444,4444,19268,tests/PR65/PR65.dcd,19267,0.5453,0.6503

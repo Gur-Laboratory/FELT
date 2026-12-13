@@ -1,0 +1,8 @@
+file 1       : tests/PR65/PR65.dcd (frames 0-21122, 0-based; 21123 frames)
+alignment    : none
+PC signs     : True
+atoms        : all
+topology     : tests/PR65/H3.psf
+coordinates  : 111
+eigenvalues  : [104.067563, 76.962088, 23.709368, 12.132873, 10.081114, 6.096271, 3.911009, 3.432156, 1.823144, 1.385692]
+% variance   : [40.7576, 30.1418, 9.2857, 4.7518, 3.9482, 2.3876, 1.5317, 1.3442, 0.714, 0.5427]

@@ -1,0 +1,11 @@
+input        : PR65.dcd
+frames       : 21123
+recipe       : plot_kt.m (histcounts2 edges)
+bins         : 30 x 30 (PC1 x PC2)
+grid rule    : 30 x 30 bins (given)
+padding (sf) : 2
+map size     : 34 x 34 (rows = y bins, bottom first)
+edgesX       : [-24.  -22.6 -21.2 -19.8 -18.4 -17.  -15.6 -14.2 -12.8 -11.4 -10.   -8.6  -7.2  -5.8  -4.4  -3.   -1.6  -0.2   1.2   2.6   4.    5.4   6.8   8.2   9.6  11.   12.4  13.8  15.2  16.6  18. ]
+edgesY       : [-26.   -24.48 -22.96 -21.44 -19.92 -18.4  -16.88 -15.36 -13.84 -12.32 -10.8   -9.28  -7.76  -6.24  -4.72  -3.2   -1.68  -0.16   1.36   2.88   4.4    5.92   7.44   8.96  10.48  12.    13.52  15.04  16.56  18.08  19.6 ]
+FELT         : size_upsample = 1000, threshold = 0.5
+core separation: retain two resolved minima when D > 2

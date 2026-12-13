@@ -1,0 +1,2 @@
+ts,connects_basins,frames_on_ts,frames_in_crossing_cell,crossing_PC1,crossing_PC2,G_crossing_kBT,barrier_from_basins_kBT,rep_frame,source,frame_in_source_vmd,rmsd_to_crossing_average
+1,1 2,190,31,-0.9000,-13.0800,-3.4340,1:1.797 2:2.611,2745,tests/PR65/PR65.dcd,2744,0.5790
